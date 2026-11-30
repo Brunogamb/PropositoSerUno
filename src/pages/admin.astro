@@ -17,632 +17,482 @@ if (error || !data.user) {
     return Astro.redirect('/login');
 }
 
-if (!isAdminEmail(data.user.email)) {
+const adminCookie = Astro.cookies.get('psu-admin-verified')?.value;
+if (!isAdminEmail(data.user.email) || !isAdminSessionVerified(data.user.id, adminCookie)) {
     return Astro.redirect('/material-de-estudio');
 }
-
-const adminPinCookie = Astro.cookies.get('psu-admin-verified')?.value;
-const isVerified = isAdminSessionVerified(data.user.id, adminPinCookie);
 ---
 
 <Layout title="Panel de Administración | Propósito Ser Uno">
-    {!isVerified ? (
-        <main class="pin-gate">
-            <div class="pin-card">
-                <span class="admin-badge">Seguridad Admin</span>
-                <h1>Verificación de acceso</h1>
-                <p>Ingresá la clave maestra de administración para continuar.</p>
+    <main class="admin-page">
+        <div class="admin-container">
+            <header class="admin-header">
+                <div>
+                    <span class="admin-badge">Administración</span>
+                    <h1>Gestión de Accesos</h1>
+                    <p>Habilitá correos y claves únicas para el portal de estudio.</p>
+                </div>
+                <div class="header-actions">
+                    <a href="/material-de-estudio" class="btn-secondary">Ver portal</a>
+                </div>
+            </header>
 
-                <form id="pin-verify-form" class="pin-form">
-                    <input
-                        type="password"
-                        id="admin-pin-input"
-                        placeholder="Clave maestra"
-                        autocomplete="current-password"
-                        required
-                        autofocus
-                    />
-                    <button type="submit" id="btn-verify-pin" class="btn-primary">
-                        Desbloquear panel
-                    </button>
-                </form>
-
-                <p id="pin-error" class="pin-error" hidden></p>
-                <a href="/material-de-estudio" class="pin-back">← Volver al portal</a>
-            </div>
-
-            <style>
-                .pin-gate {
-                    min-height: 100dvh;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    background: #f8fafc;
-                    padding: 16px;
-                }
-                .pin-card {
-                    width: 100%;
-                    max-width: 400px;
-                    background: #ffffff;
-                    border: 1px solid #e2e8f0;
-                    border-radius: 14px;
-                    padding: 28px 24px;
-                    text-align: center;
-                }
-                .admin-badge {
-                    display: inline-block;
-                    font-size: 12px;
-                    font-weight: 700;
-                    text-transform: uppercase;
-                    padding: 4px 10px;
-                    border-radius: 999px;
-                    background: #ffedd5;
-                    color: #c2410c;
-                    margin-bottom: 10px;
-                }
-                .pin-card h1 {
-                    margin: 0 0 6px;
-                    font-size: 22px;
-                    color: #0f172a;
-                }
-                .pin-card p {
-                    margin: 0 0 20px;
-                    font-size: 14px;
-                    color: #64748b;
-                }
-                .pin-form {
-                    display: flex;
-                    flex-direction: column;
-                    gap: 12px;
-                }
-                .pin-form input {
-                    width: 100%;
-                    padding: 11px 12px;
-                    border: 1px solid #cbd5e1;
-                    border-radius: 8px;
-                    font-size: 16px;
-                    text-align: center;
-                }
-                .pin-form input:focus {
-                    outline: none;
-                    border-color: #ea580c;
-                }
-                .btn-primary {
-                    padding: 11px 16px;
-                    background: #ea580c;
-                    color: #ffffff;
-                    border: none;
-                    border-radius: 8px;
-                    font-size: 15px;
-                    font-weight: 700;
-                    cursor: pointer;
-                }
-                .pin-error {
-                    margin-top: 14px;
-                    padding: 10px;
-                    background: #fee2e2;
-                    color: #991b1b;
-                    border-radius: 8px;
-                    font-size: 13px;
-                }
-                .pin-back {
-                    display: inline-block;
-                    margin-top: 18px;
-                    font-size: 13px;
-                    color: #64748b;
-                    text-decoration: none;
-                }
-            </style>
-
-            <script is:inline>
-                const pinForm = document.getElementById('pin-verify-form');
-                const pinInput = document.getElementById('admin-pin-input');
-                const pinBtn = document.getElementById('btn-verify-pin');
-                const pinError = document.getElementById('pin-error');
-
-                pinForm?.addEventListener('submit', async (e) => {
-                    e.preventDefault();
-                    pinBtn.disabled = true;
-                    pinBtn.textContent = 'Verificando...';
-                    pinError.hidden = true;
-
-                    try {
-                        const res = await fetch('/api/admin/verify-pin', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ pin: pinInput.value }),
-                        });
-                        const data = await res.json();
-
-                        if (!res.ok) {
-                            pinError.textContent = data.error || 'Clave incorrecta';
-                            pinError.hidden = false;
-                            pinInput.value = '';
-                            pinInput.focus();
-                        } else {
-                            window.location.reload();
-                        }
-                    } catch {
-                        pinError.textContent = 'Error de conexión.';
-                        pinError.hidden = false;
-                    } finally {
-                        pinBtn.disabled = false;
-                        pinBtn.textContent = 'Desbloquear panel';
-                    }
-                });
-            </script>
-        </main>
-    ) : (
-        <main class="admin-page">
-            <div class="admin-container">
-                <header class="admin-header">
-                    <div>
-                        <span class="admin-badge">Administración</span>
-                        <h1>Gestión de Accesos</h1>
-                        <p>Habilitá correos y claves únicas para el portal de estudio.</p>
-                    </div>
-                    <div class="header-actions">
-                        <a href="/material-de-estudio" class="btn-secondary">Ver portal</a>
-                    </div>
-                </header>
-
-                <section class="admin-card">
-                    <h2>Habilitar nuevo miembro</h2>
-                    <form id="create-member-form" class="create-form">
-                        <div class="field">
-                            <label for="member-email">Correo electrónico</label>
-                            <input
-                                type="email"
-                                id="member-email"
-                                placeholder="ejemplo@correo.com"
-                                required
-                            />
-                        </div>
-
-                        <div class="field">
-                            <label for="member-password">Clave única (mín. 6 caracteres)</label>
-                            <div class="password-row">
-                                <input
-                                    type="text"
-                                    id="member-password"
-                                    placeholder="Ej: PSU-2026-482"
-                                    minlength="6"
-                                    required
-                                />
-                                <button type="button" id="btn-generate-pass" class="btn-generate" title="Generar clave aleatoria">
-                                    Generar
-                                </button>
-                            </div>
-                        </div>
-
-                        <button type="submit" id="btn-submit-member" class="btn-primary">
-                            Habilitar acceso
-                        </button>
-                    </form>
-
-                    <div id="form-feedback" class="feedback-msg" hidden></div>
-                </section>
-
-                <section class="admin-card">
-                    <div class="list-header">
-                        <h2>Miembros habilitados (<span id="members-count">0</span>)</h2>
+            <section class="admin-card">
+                <h2>Habilitar nuevo miembro</h2>
+                <form id="create-member-form" class="create-form">
+                    <div class="field">
+                        <label for="member-email">Correo electrónico</label>
                         <input
-                            type="search"
-                            id="filter-members"
-                            placeholder="Buscar correo..."
-                            autocomplete="off"
+                            type="email"
+                            id="member-email"
+                            placeholder="ejemplo@correo.com"
+                            required
                         />
                     </div>
 
-                    <div id="members-list" class="members-list">
-                        <p class="loading-msg">Cargando miembros...</p>
+                    <div class="field">
+                        <label for="member-password">Clave única (mín. 6 caracteres)</label>
+                        <div class="password-row">
+                            <input
+                                type="text"
+                                id="member-password"
+                                placeholder="Ej: PSU-2026-482"
+                                minlength="6"
+                                required
+                            />
+                            <button type="button" id="btn-generate-pass" class="btn-generate" title="Generar clave aleatoria">
+                                Generar
+                            </button>
+                        </div>
                     </div>
-                </section>
-            </div>
 
-            <style is:global>
-                .admin-page {
-                    min-height: 100dvh;
-                    background: #f8fafc;
-                    padding: 32px 16px 64px;
-                    color: #1e293b;
-                }
-                .admin-container {
-                    max-width: 860px;
-                    margin: 0 auto;
-                    display: flex;
-                    flex-direction: column;
-                    gap: 20px;
-                }
-                .admin-header {
-                    display: flex;
-                    align-items: flex-start;
-                    justify-content: space-between;
-                    gap: 16px;
-                    flex-wrap: wrap;
-                }
-                .admin-badge {
-                    display: inline-block;
-                    font-size: 12px;
-                    font-weight: 700;
-                    text-transform: uppercase;
-                    letter-spacing: 0.04em;
-                    padding: 4px 10px;
-                    border-radius: 999px;
-                    background: #ffedd5;
-                    color: #c2410c;
-                    margin-bottom: 8px;
-                }
-                .admin-header h1 {
-                    margin: 0 0 4px;
-                    font-size: 26px;
-                    font-weight: 800;
-                    color: #0f172a;
-                }
-                .admin-header p {
-                    margin: 0;
-                    font-size: 15px;
-                    color: #64748b;
-                }
-                .admin-card {
-                    background: #ffffff;
-                    border: 1px solid #e2e8f0;
-                    border-radius: 14px;
-                    padding: 20px;
-                }
-                .admin-card h2 {
-                    margin: 0 0 16px;
-                    font-size: 18px;
-                    font-weight: 700;
-                    color: #0f172a;
-                }
+                    <button type="submit" id="btn-submit-member" class="btn-primary">
+                        Habilitar acceso
+                    </button>
+                </form>
+
+                <div id="form-feedback" class="feedback-msg" hidden></div>
+            </section>
+
+            <section class="admin-card">
+                <div class="list-header">
+                    <h2>Miembros habilitados (<span id="members-count">0</span>)</h2>
+                    <input
+                        type="search"
+                        id="filter-members"
+                        placeholder="Buscar correo..."
+                        autocomplete="off"
+                    />
+                </div>
+
+                <div id="members-list" class="members-list">
+                    <p class="loading-msg">Cargando miembros...</p>
+                </div>
+            </section>
+        </div>
+
+        <style is:global>
+            .admin-page {
+                min-height: 100dvh;
+                background: #f8fafc;
+                padding: 32px 16px 64px;
+                color: #1e293b;
+            }
+            .admin-container {
+                max-width: 860px;
+                margin: 0 auto;
+                display: flex;
+                flex-direction: column;
+                gap: 20px;
+            }
+            .admin-header {
+                display: flex;
+                align-items: flex-start;
+                justify-content: space-between;
+                gap: 16px;
+                flex-wrap: wrap;
+            }
+            .admin-badge {
+                display: inline-block;
+                font-size: 12px;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.04em;
+                padding: 4px 10px;
+                border-radius: 999px;
+                background: #ffedd5;
+                color: #c2410c;
+                margin-bottom: 8px;
+            }
+            .admin-header h1 {
+                margin: 0 0 4px;
+                font-size: 26px;
+                font-weight: 800;
+                color: #0f172a;
+            }
+            .admin-header p {
+                margin: 0;
+                font-size: 15px;
+                color: #64748b;
+            }
+            .admin-card {
+                background: #ffffff;
+                border: 1px solid #e2e8f0;
+                border-radius: 14px;
+                padding: 20px;
+            }
+            .admin-card h2 {
+                margin: 0 0 16px;
+                font-size: 18px;
+                font-weight: 700;
+                color: #0f172a;
+            }
+            .create-form {
+                display: grid;
+                grid-template-columns: 1fr 1fr auto;
+                gap: 12px;
+                align-items: end;
+            }
+            .field {
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+            }
+            .field label {
+                font-size: 13px;
+                font-weight: 600;
+                color: #334155;
+            }
+            .field input,
+            #filter-members {
+                width: 100%;
+                padding: 10px 12px;
+                border: 1px solid #cbd5e1;
+                border-radius: 8px;
+                font-size: 15px;
+                color: #0f172a;
+                background: #ffffff;
+            }
+            .field input:focus,
+            #filter-members:focus {
+                outline: none;
+                border-color: #ea580c;
+            }
+            .password-row {
+                display: flex;
+                gap: 6px;
+            }
+            .btn-generate {
+                padding: 0 12px;
+                border: 1px solid #cbd5e1;
+                background: #f8fafc;
+                color: #334155;
+                font-size: 13px;
+                font-weight: 600;
+                border-radius: 8px;
+                cursor: pointer;
+                flex-shrink: 0;
+            }
+            .btn-generate:hover {
+                background: #f1f5f9;
+            }
+            .btn-primary {
+                padding: 11px 18px;
+                background: #ea580c;
+                color: #ffffff;
+                border: none;
+                border-radius: 8px;
+                font-size: 15px;
+                font-weight: 700;
+                cursor: pointer;
+                white-space: nowrap;
+            }
+            .btn-primary:hover {
+                background: #c2410c;
+            }
+            .btn-primary:disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+            }
+            .btn-secondary {
+                display: inline-block;
+                padding: 9px 14px;
+                background: #ffffff;
+                border: 1px solid #cbd5e1;
+                color: #1e293b;
+                text-decoration: none;
+                border-radius: 8px;
+                font-size: 14px;
+                font-weight: 600;
+            }
+            .feedback-msg {
+                margin-top: 14px;
+                padding: 12px 14px;
+                border-radius: 8px;
+                font-size: 14px;
+                line-height: 1.45;
+            }
+            .feedback-msg.is-success {
+                background: #dcfce7;
+                color: #166534;
+                border: 1px solid #bbf7d0;
+            }
+            .feedback-msg.is-error {
+                background: #fee2e2;
+                color: #991b1b;
+                border: 1px solid #fecaca;
+            }
+            .list-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                margin-bottom: 14px;
+                flex-wrap: wrap;
+            }
+            .list-header h2 {
+                margin: 0;
+            }
+            #filter-members {
+                max-width: 260px;
+            }
+            .members-list {
+                display: flex;
+                flex-direction: column;
+            }
+            .member-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                padding: 12px 4px;
+                border-bottom: 1px solid #f1f5f9;
+                flex-wrap: wrap;
+            }
+            .member-row:last-child {
+                border-bottom: none;
+            }
+            .member-info {
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+            }
+            .member-email {
+                font-size: 15px;
+                font-weight: 600;
+                color: #0f172a;
+                word-break: break-all;
+            }
+            .member-meta {
+                font-size: 12px;
+                color: #64748b;
+            }
+            .member-actions {
+                display: flex;
+                gap: 8px;
+            }
+            .btn-small {
+                padding: 6px 11px;
+                font-size: 13px;
+                font-weight: 600;
+                border-radius: 6px;
+                border: 1px solid #cbd5e1;
+                background: #ffffff;
+                color: #334155;
+                cursor: pointer;
+            }
+            .btn-small:hover {
+                background: #f8fafc;
+            }
+            .btn-danger {
+                border-color: #fecaca;
+                color: #b91c1c;
+                background: #fef2f2;
+            }
+            .btn-danger:hover {
+                background: #fee2e2;
+            }
+            .loading-msg {
+                font-size: 14px;
+                color: #64748b;
+                text-align: center;
+                padding: 16px 0;
+            }
+            @media (max-width: 740px) {
                 .create-form {
-                    display: grid;
-                    grid-template-columns: 1fr 1fr auto;
-                    gap: 12px;
-                    align-items: end;
-                }
-                .field {
-                    display: flex;
-                    flex-direction: column;
-                    gap: 6px;
-                }
-                .field label {
-                    font-size: 13px;
-                    font-weight: 600;
-                    color: #334155;
-                }
-                .field input,
-                #filter-members {
-                    width: 100%;
-                    padding: 10px 12px;
-                    border: 1px solid #cbd5e1;
-                    border-radius: 8px;
-                    font-size: 15px;
-                    color: #0f172a;
-                    background: #ffffff;
-                }
-                .field input:focus,
-                #filter-members:focus {
-                    outline: none;
-                    border-color: #ea580c;
-                }
-                .password-row {
-                    display: flex;
-                    gap: 6px;
-                }
-                .btn-generate {
-                    padding: 0 12px;
-                    border: 1px solid #cbd5e1;
-                    background: #f8fafc;
-                    color: #334155;
-                    font-size: 13px;
-                    font-weight: 600;
-                    border-radius: 8px;
-                    cursor: pointer;
-                    flex-shrink: 0;
-                }
-                .btn-generate:hover {
-                    background: #f1f5f9;
-                }
-                .btn-primary {
-                    padding: 11px 18px;
-                    background: #ea580c;
-                    color: #ffffff;
-                    border: none;
-                    border-radius: 8px;
-                    font-size: 15px;
-                    font-weight: 700;
-                    cursor: pointer;
-                    white-space: nowrap;
-                }
-                .btn-primary:hover {
-                    background: #c2410c;
-                }
-                .btn-primary:disabled {
-                    opacity: 0.6;
-                    cursor: not-allowed;
-                }
-                .btn-secondary {
-                    display: inline-block;
-                    padding: 9px 14px;
-                    background: #ffffff;
-                    border: 1px solid #cbd5e1;
-                    color: #1e293b;
-                    text-decoration: none;
-                    border-radius: 8px;
-                    font-size: 14px;
-                    font-weight: 600;
-                }
-                .feedback-msg {
-                    margin-top: 14px;
-                    padding: 12px 14px;
-                    border-radius: 8px;
-                    font-size: 14px;
-                    line-height: 1.45;
-                }
-                .feedback-msg.is-success {
-                    background: #dcfce7;
-                    color: #166534;
-                    border: 1px solid #bbf7d0;
-                }
-                .feedback-msg.is-error {
-                    background: #fee2e2;
-                    color: #991b1b;
-                    border: 1px solid #fecaca;
-                }
-                .list-header {
-                    display: flex;
-                    align-items: center;
-                    justify-content: space-between;
-                    gap: 12px;
-                    margin-bottom: 14px;
-                    flex-wrap: wrap;
-                }
-                .list-header h2 {
-                    margin: 0;
+                    grid-template-columns: 1fr;
                 }
                 #filter-members {
-                    max-width: 260px;
+                    max-width: 100%;
                 }
-                .members-list {
-                    display: flex;
-                    flex-direction: column;
-                }
-                .member-row {
-                    display: flex;
-                    align-items: center;
-                    justify-content: space-between;
-                    gap: 12px;
-                    padding: 12px 4px;
-                    border-bottom: 1px solid #f1f5f9;
-                    flex-wrap: wrap;
-                }
-                .member-row:last-child {
-                    border-bottom: none;
-                }
-                .member-info {
-                    display: flex;
-                    flex-direction: column;
-                    gap: 2px;
-                }
-                .member-email {
-                    font-size: 15px;
-                    font-weight: 600;
-                    color: #0f172a;
-                    word-break: break-all;
-                }
-                .member-meta {
-                    font-size: 12px;
-                    color: #64748b;
-                }
-                .member-actions {
-                    display: flex;
-                    gap: 8px;
-                }
-                .btn-small {
-                    padding: 6px 11px;
-                    font-size: 13px;
-                    font-weight: 600;
-                    border-radius: 6px;
-                    border: 1px solid #cbd5e1;
-                    background: #ffffff;
-                    color: #334155;
-                    cursor: pointer;
-                }
-                .btn-small:hover {
-                    background: #f8fafc;
-                }
-                .btn-danger {
-                    border-color: #fecaca;
-                    color: #b91c1c;
-                    background: #fef2f2;
-                }
-                .btn-danger:hover {
-                    background: #fee2e2;
-                }
-                .loading-msg {
-                    font-size: 14px;
-                    color: #64748b;
-                    text-align: center;
-                    padding: 16px 0;
-                }
-                @media (max-width: 740px) {
-                    .create-form {
-                        grid-template-columns: 1fr;
-                    }
-                    #filter-members {
-                        max-width: 100%;
-                    }
-                }
-            </style>
+            }
+        </style>
 
-            <script is:inline>
-                const form = document.getElementById('create-member-form');
-                const emailInput = document.getElementById('member-email');
-                const passInput = document.getElementById('member-password');
-                const genBtn = document.getElementById('btn-generate-pass');
-                const submitBtn = document.getElementById('btn-submit-member');
-                const feedbackEl = document.getElementById('form-feedback');
-                const membersListEl = document.getElementById('members-list');
-                const membersCountEl = document.getElementById('members-count');
-                const filterInput = document.getElementById('filter-members');
+        <script is:inline>
+            const form = document.getElementById('create-member-form');
+            const emailInput = document.getElementById('member-email');
+            const passInput = document.getElementById('member-password');
+            const genBtn = document.getElementById('btn-generate-pass');
+            const submitBtn = document.getElementById('btn-submit-member');
+            const feedbackEl = document.getElementById('form-feedback');
+            const membersListEl = document.getElementById('members-list');
+            const membersCountEl = document.getElementById('members-count');
+            const filterInput = document.getElementById('filter-members');
 
-                let allUsers = [];
+            let allUsers = [];
 
-                function generateUniqueKey() {
-                    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-                    let code = 'PSU-';
-                    for (let i = 0; i < 6; i++) {
-                        code += chars.charAt(Math.floor(Math.random() * chars.length));
-                    }
-                    return code;
+            function generateUniqueKey() {
+                const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+                let code = 'PSU-';
+                for (let i = 0; i < 6; i++) {
+                    code += chars.charAt(Math.floor(Math.random() * chars.length));
                 }
+                return code;
+            }
 
-                genBtn?.addEventListener('click', () => {
-                    passInput.value = generateUniqueKey();
+            genBtn?.addEventListener('click', () => {
+                passInput.value = generateUniqueKey();
+            });
+
+            function showFeedback(message, isError = false) {
+                feedbackEl.textContent = message;
+                feedbackEl.className = `feedback-msg ${isError ? 'is-error' : 'is-success'}`;
+                feedbackEl.hidden = false;
+            }
+
+            function formatDate(iso) {
+                if (!iso) return 'Nunca ingresó';
+                return new Date(iso).toLocaleDateString('es-AR', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric',
                 });
+            }
 
-                function showFeedback(message, isError = false) {
-                    feedbackEl.textContent = message;
-                    feedbackEl.className = `feedback-msg ${isError ? 'is-error' : 'is-success'}`;
-                    feedbackEl.hidden = false;
+            function renderUsers(users) {
+                membersCountEl.textContent = users.length;
+                if (users.length === 0) {
+                    membersListEl.innerHTML = '<p class="loading-msg">No hay miembros para mostrar.</p>';
+                    return;
                 }
 
-                function formatDate(iso) {
-                    if (!iso) return 'Nunca ingresó';
-                    return new Date(iso).toLocaleDateString('es-AR', {
-                        day: '2-digit',
-                        month: '2-digit',
-                        year: 'numeric',
-                    });
-                }
-
-                function renderUsers(users) {
-                    membersCountEl.textContent = users.length;
-                    if (users.length === 0) {
-                        membersListEl.innerHTML = '<p class="loading-msg">No hay miembros para mostrar.</p>';
-                        return;
-                    }
-
-                    membersListEl.innerHTML = users
-                        .map(
-                            (u) => `
-                            <div class="member-row">
-                                <div class="member-info">
-                                    <span class="member-email">${u.email}</span>
-                                    <span class="member-meta">Alta: ${formatDate(u.created_at)} · Último acceso: ${formatDate(u.last_sign_in_at)}</span>
-                                </div>
-                                <div class="member-actions">
-                                    <button type="button" class="btn-small js-reset-pass" data-id="${u.id}" data-email="${u.email}">Cambiar clave</button>
-                                    <button type="button" class="btn-small btn-danger js-delete-user" data-id="${u.id}" data-email="${u.email}">Quitar</button>
-                                </div>
+                membersListEl.innerHTML = users
+                    .map(
+                        (u) => `
+                        <div class="member-row">
+                            <div class="member-info">
+                                <span class="member-email">${u.email}</span>
+                                <span class="member-meta">Alta: ${formatDate(u.created_at)} · Último acceso: ${formatDate(u.last_sign_in_at)}</span>
                             </div>
-                        `
-                        )
-                        .join('');
+                            <div class="member-actions">
+                                <button type="button" class="btn-small js-reset-pass" data-id="${u.id}" data-email="${u.email}">Cambiar clave</button>
+                                <button type="button" class="btn-small btn-danger js-delete-user" data-id="${u.id}" data-email="${u.email}">Quitar</button>
+                            </div>
+                        </div>
+                    `
+                    )
+                    .join('');
 
-                    document.querySelectorAll('.js-reset-pass').forEach((btn) => {
-                        btn.addEventListener('click', async () => {
-                            const newPass = prompt(`Nueva clave única para ${btn.dataset.email} (mín. 6 caracteres):`, generateUniqueKey());
-                            if (!newPass) return;
+                document.querySelectorAll('.js-reset-pass').forEach((btn) => {
+                    btn.addEventListener('click', async () => {
+                        const newPass = prompt(`Nueva clave única para ${btn.dataset.email} (mín. 6 caracteres):`, generateUniqueKey());
+                        if (!newPass) return;
 
-                            const res = await fetch('/api/admin/members', {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({
-                                    action: 'update_password',
-                                    userId: btn.dataset.id,
-                                    password: newPass.trim(),
-                                }),
-                            });
-                            const data = await res.json();
-                            if (!res.ok) {
-                                alert(data.error || 'Error al actualizar clave');
-                            } else {
-                                showFeedback(`Clave actualizada para ${btn.dataset.email}: ${newPass.trim()}`);
-                            }
-                        });
-                    });
-
-                    document.querySelectorAll('.js-delete-user').forEach((btn) => {
-                        btn.addEventListener('click', async () => {
-                            if (!confirm(`¿Quitar acceso a ${btn.dataset.email}?`)) return;
-
-                            const res = await fetch('/api/admin/members', {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({
-                                    action: 'delete',
-                                    userId: btn.dataset.id,
-                                }),
-                            });
-                            const data = await res.json();
-                            if (!res.ok) {
-                                alert(data.error || 'Error al quitar usuario');
-                            } else {
-                                await loadMembers();
-                            }
-                        });
-                    });
-                }
-
-                async function loadMembers() {
-                    try {
-                        const res = await fetch('/api/admin/members');
-                        const data = await res.json();
-                        if (!res.ok) throw new Error(data.error || 'Error cargando lista');
-                        allUsers = data.users || [];
-                        renderUsers(allUsers);
-                    } catch (err) {
-                        membersListEl.innerHTML = `<p class="loading-msg">${err.message}</p>`;
-                    }
-                }
-
-                filterInput?.addEventListener('input', (e) => {
-                    const q = e.target.value.trim().toLowerCase();
-                    if (!q) {
-                        renderUsers(allUsers);
-                        return;
-                    }
-                    renderUsers(allUsers.filter((u) => (u.email || '').toLowerCase().includes(q)));
-                });
-
-                form?.addEventListener('submit', async (e) => {
-                    e.preventDefault();
-                    const email = emailInput.value.trim();
-                    const password = passInput.value.trim();
-
-                    submitBtn.disabled = true;
-                    submitBtn.textContent = 'Guardando...';
-                    feedbackEl.hidden = true;
-
-                    try {
                         const res = await fetch('/api/admin/members', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ action: 'create', email, password }),
+                            body: JSON.stringify({
+                                action: 'update_password',
+                                userId: btn.dataset.id,
+                                password: newPass.trim(),
+                            }),
                         });
                         const data = await res.json();
-
                         if (!res.ok) {
-                            showFeedback(data.error || 'No se pudo crear el acceso.', true);
+                            alert(data.error || 'Error al actualizar clave');
                         } else {
-                            showFeedback(`Acceso habilitado. Correo: ${email} | Clave única: ${password}`);
-                            emailInput.value = '';
-                            passInput.value = '';
-                            await loadMembers();
+                            showFeedback(`Clave actualizada para ${btn.dataset.email}: ${newPass.trim()}`);
                         }
-                    } catch {
-                        showFeedback('Error de conexión al guardar.', true);
-                    } finally {
-                        submitBtn.disabled = false;
-                        submitBtn.textContent = 'Habilitar acceso';
-                    }
+                    });
                 });
 
-                loadMembers();
-            </script>
-        </main>
-    )}
+                document.querySelectorAll('.js-delete-user').forEach((btn) => {
+                    btn.addEventListener('click', async () => {
+                        if (!confirm(`¿Quitar acceso a ${btn.dataset.email}?`)) return;
+
+                        const res = await fetch('/api/admin/members', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                action: 'delete',
+                                userId: btn.dataset.id,
+                            }),
+                        });
+                        const data = await res.json();
+                        if (!res.ok) {
+                            alert(data.error || 'Error al quitar usuario');
+                        } else {
+                            await loadMembers();
+                        }
+                    });
+                });
+            }
+
+            async function loadMembers() {
+                try {
+                    const res = await fetch('/api/admin/members');
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || 'Error cargando lista');
+                    allUsers = data.users || [];
+                    renderUsers(allUsers);
+                } catch (err) {
+                    membersListEl.innerHTML = `<p class="loading-msg">${err.message}</p>`;
+                }
+            }
+
+            filterInput?.addEventListener('input', (e) => {
+                const q = e.target.value.trim().toLowerCase();
+                if (!q) {
+                    renderUsers(allUsers);
+                    return;
+                }
+                renderUsers(allUsers.filter((u) => (u.email || '').toLowerCase().includes(q)));
+            });
+
+            form?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const email = emailInput.value.trim();
+                const password = passInput.value.trim();
+
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Guardando...';
+                feedbackEl.hidden = true;
+
+                try {
+                    const res = await fetch('/api/admin/members', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action: 'create', email, password }),
+                    });
+                    const data = await res.json();
+
+                    if (!res.ok) {
+                        showFeedback(data.error || 'No se pudo crear el acceso.', true);
+                    } else {
+                        showFeedback(`Acceso habilitado. Correo: ${email} | Clave única: ${password}`);
+                        emailInput.value = '';
+                        passInput.value = '';
+                        await loadMembers();
+                    }
+                } catch {
+                    showFeedback('Error de conexión al guardar.', true);
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Habilitar acceso';
+                }
+            });
+
+            loadMembers();
+        </script>
+    </main>
 </Layout>

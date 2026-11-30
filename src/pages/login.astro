@@ -1,5 +1,6 @@
 ---
 import { getSupabaseClient } from '../lib/supabase';
+import { isAdminEmail } from '../lib/supabaseAdmin';
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 
@@ -10,7 +11,7 @@ if (accessToken) {
     const supabase = getSupabaseClient();
     const { data } = await supabase.auth.getUser(accessToken);
     if (data.user) {
-        return Astro.redirect('/material-de-estudio');
+        return Astro.redirect(isAdminEmail(data.user.email) ? '/admin' : '/material-de-estudio');
     }
 }
 ---
@@ -234,7 +235,7 @@ if (accessToken) {
                 return;
             }
 
-            window.location.href = '/material-de-estudio';
+            window.location.href = result.redirectTo || '/material-de-estudio';
         } catch (err) {
             errorEl.textContent = 'No se pudo conectar con el servidor. Intentá nuevamente.';
             errorEl.hidden = false;
