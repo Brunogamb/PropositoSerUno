@@ -152,18 +152,19 @@ import heroImage from '/src/assets/Hero/HeroBackground.webp';
         box-sizing: border-box;
         padding: clamp(10px, 2vw, 16px);
         color: var(--white);
-        background: rgba(20, 15, 38, 0.65);
-        border: 2px solid rgba(255, 255, 255, 0.9);
+        background: var(--button-primary);
+        border: 3px solid var(--white);
         border-radius: 50%;
         cursor: pointer;
         transform: translate(-50%, -50%);
         z-index: 20;
-        transition: background 0.2s ease, transform 0.2s ease;
+        box-shadow: 0 4px 16px rgba(38, 0, 144, 0.3);
+        transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .hero-play-overlay:hover {
-        background: rgba(20, 15, 38, 0.85);
-        transform: translate(-50%, -50%) scale(1.08);
+    .hero-play-overlay:focus-visible {
+        outline: 3px solid var(--brand-orange-light);
+        outline-offset: 3px;
     }
 
     .hero-play-overlay svg {
@@ -236,7 +237,6 @@ import heroImage from '/src/assets/Hero/HeroBackground.webp';
         transition: height 0.15s ease;
     }
 
-
     .progress-current {
         position: absolute;
         left: 0;
@@ -306,6 +306,12 @@ import heroImage from '/src/assets/Hero/HeroBackground.webp';
     @media (hover: hover) {
         .progress-container:hover .progress-bar-bg {
             height: 6px;
+        }
+
+        .hero-play-overlay:hover {
+            background: var(--brand-800);
+            transform: translate(-50%, -50%) scale(1.08);
+            box-shadow: 0 6px 20px rgba(38, 0, 144, 0.4);
         }
     }
 
