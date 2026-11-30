@@ -12,7 +12,6 @@ import heroImage from '/src/assets/Hero/HeroBackground.webp';
         <video 
             id="hero-video" 
             class="hero-video"
-            autoplay 
             muted 
             loop 
             playsinline
@@ -23,6 +22,12 @@ import heroImage from '/src/assets/Hero/HeroBackground.webp';
             <source src="/HeroVideo.webm" type="video/webm" />
             Tu navegador no soporta el elemento video
         </video>
+
+        <button id="hero-play-overlay" class="hero-play-overlay" aria-label="Reproducir video">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <polygon points="7 4 21 12 7 20"></polygon>
+            </svg>
+        </button>
 
         <div class="custom-controls-bar initial-hide" id="custom-controls">
             <button id="play-toggle-bar" class="bar-btn" aria-label="Pausar video">
@@ -133,6 +138,41 @@ import heroImage from '/src/assets/Hero/HeroBackground.webp';
         object-position: center;
         border-radius: 20px;
         box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    }
+
+    .hero-play-overlay {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: clamp(48px, 9vw, 72px);
+        height: clamp(48px, 9vw, 72px);
+        box-sizing: border-box;
+        padding: clamp(10px, 2vw, 16px);
+        color: var(--white);
+        background: rgba(20, 15, 38, 0.65);
+        border: 2px solid rgba(255, 255, 255, 0.9);
+        border-radius: 50%;
+        cursor: pointer;
+        transform: translate(-50%, -50%);
+        z-index: 20;
+        transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .hero-play-overlay:hover {
+        background: rgba(20, 15, 38, 0.85);
+        transform: translate(-50%, -50%) scale(1.08);
+    }
+
+    .hero-play-overlay svg {
+        width: 100%;
+        height: 100%;
+    }
+
+    .hero-play-overlay.hidden {
+        display: none;
     }
 
     .custom-controls-bar {
@@ -307,6 +347,7 @@ import heroImage from '/src/assets/Hero/HeroBackground.webp';
 <script type="module">
     const videoWrapper = document.getElementById('video-wrapper');
     const video = document.getElementById('hero-video');
+    const playOverlay = document.getElementById('hero-play-overlay');
     const controlsBar = document.getElementById('custom-controls');
     
     const playBtnBar = document.getElementById('play-toggle-bar');
@@ -361,6 +402,7 @@ import heroImage from '/src/assets/Hero/HeroBackground.webp';
                 video.currentTime = 0;
                 video.muted = false;
                 video.loop = false;
+                playOverlay.classList.add('hidden');
 
                 controlsBar.classList.remove('initial-hide');
                 
