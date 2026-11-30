@@ -96,6 +96,13 @@ export const POST: APIRoute = async ({ request, cookies }) => {
                 return new Response(JSON.stringify({ error: msg }), { status: 400 });
             }
 
+            if (data.user?.id) {
+                await supabaseAdmin.auth.admin.updateUserById(data.user.id, {
+                    email_confirm: true,
+                    password,
+                });
+            }
+
             return new Response(JSON.stringify({ user: data.user }), {
                 status: 200,
                 headers: { 'Content-Type': 'application/json' },
