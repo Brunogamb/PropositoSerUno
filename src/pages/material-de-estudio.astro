@@ -1,5 +1,6 @@
 ---
 import { getSupabaseClient } from '../lib/supabase';
+import { isAdminEmail, isAdminSessionVerified } from '../lib/supabaseAdmin';
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Hero from '../components/sections/page7/Hero.astro';
@@ -53,6 +54,11 @@ if (!user) {
 	return Astro.redirect('/login');
 }
 
+const adminCookie = Astro.cookies.get('psu-admin-verified')?.value;
+const isAdmin = Boolean(
+	isAdminEmail(user.email) && isAdminSessionVerified(user.id, adminCookie)
+);
+
 Astro.response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
 ---
 
@@ -63,9 +69,65 @@ Astro.response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate
 	imageAlt="Propósito Ser Uno - Conquistando salud y bienestar cada día"
 >
 	<Header isLoggedIn={true} />
+
+	{isAdmin && (
+		<div class="admin-return-bar">
+			<div class="admin-return-inner">
+				<span class="admin-return-label">Vista previa de administrador</span>
+				<a href="/admin" class="btn-back-admin">← Volver al panel admin</a>
+			</div>
+		</div>
+	)}
+
 	<Hero />
 	<IntroLogo />
 	<ProgramMaterial />
 	<TheChallenge />
 	<PreFooter bgColor="var(--brand-orange-light)" title="Comunidad en formación, hacia una organización civil sin fines de lucro." />
 </Layout>
+
+<style>
+	.admin-return-bar {
+		background: #fff7ed;
+		border-bottom: 1px solid #fed7aa;
+		padding: 0.65rem 1.5rem;
+	}
+
+	.admin-return-inner {
+		max-width: 1140px;
+		margin: 0 auto;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		flex-wrap: wrap;
+	}
+
+	.admin-return-label {
+		font-family: var(--open-sans-font);
+		font-size: 0.875rem;
+		font-weight: 600;
+		color: #9a3412;
+	}
+
+	.btn-back-admin {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		padding: 0.45rem 0.95rem;
+		background-color: var(--brand-orange-dark);
+		color: var(--white);
+		border-radius: 9999px;
+		font-family: var(--open-sans-font);
+		font-size: 0.875rem;
+		font-weight: 600;
+		text-decoration: none;
+		transition: background-color 0.2s ease;
+	}
+
+	@media (hover: hover) {
+		.btn-back-admin:hover {
+			background-color: var(--brand-orange-hover);
+		}
+	}
+</style>
