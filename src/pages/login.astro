@@ -216,7 +216,7 @@ if (accessToken) {
         btnSubmit.textContent = 'Ingresando...';
 
         const email = document.getElementById('correoElectronico').value.trim();
-        const password = document.getElementById('claveUnica').value;
+        const password = document.getElementById('claveUnica').value.trim();
 
         try {
             const res = await fetch('/api/login', {

@@ -39,13 +39,15 @@ if (!isAdminEmail(data.user.email) || !isAdminSessionVerified(data.user.id, admi
 
             <section class="admin-card">
                 <h2>Habilitar nuevo miembro</h2>
-                <form id="create-member-form" class="create-form">
+                <form id="create-member-form" class="create-form" autocomplete="off">
                     <div class="field">
                         <label for="member-email">Correo electrónico</label>
                         <input
                             type="email"
                             id="member-email"
+                            name="new-member-email"
                             placeholder="ejemplo@correo.com"
+                            autocomplete="off"
                             required
                         />
                     </div>
@@ -56,8 +58,10 @@ if (!isAdminEmail(data.user.email) || !isAdminSessionVerified(data.user.id, admi
                             <input
                                 type="text"
                                 id="member-password"
+                                name="new-member-code"
                                 placeholder="Ej: PSU-2026-482"
                                 minlength="6"
+                                autocomplete="new-password"
                                 required
                             />
                             <button type="button" id="btn-generate-pass" class="btn-generate" title="Generar clave aleatoria">

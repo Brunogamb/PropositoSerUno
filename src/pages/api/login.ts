@@ -6,7 +6,9 @@ export const prerender = false;
 
 export const POST: APIRoute = async ({ request, cookies }) => {
     try {
-        const { email, password } = await request.json();
+        const body = await request.json();
+        const email = String(body.email || '').trim().toLowerCase();
+        const password = String(body.password || '').trim();
 
         if (!email || !password) {
             return new Response(JSON.stringify({ error: 'Completá email y contraseña.' }), {
