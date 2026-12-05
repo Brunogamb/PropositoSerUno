@@ -9,23 +9,112 @@ import LogoPSU from '../../../assets/Logo_PSU.webp';
     <div class="container">
         <Image src={LogoPSU} alt="Logo de Propósito Ser Uno" loading="lazy" class="logo"/>
         <h2 class="main-quote">
-        Donde cada experiencia encuentra compañía
+            Donde participas activamente de tu destino
         </h2>
 
-        <div class="content">
-        <p class="first-paragraph">
-            Únete a <strong>Propósito Ser Uno</strong> haciéndote miembro. <strong>Hacerte miembro</strong> no implica costos de ingreso ni cuotas mensuales obligatorias. La comunidad se sostiene gracias a los aportes voluntarios de sus miembros.
-        </p>
-        <p>
-            <strong>Podés participar con total libertad y sin compromiso de permanencia</strong>. Si en algún momento sentís que este espacio no es para vos, podés dar de baja tu membresía sin costo alguno. Y si al participar sentís que este espacio suma valor a tu vida, <strong>tu aporte voluntario puede ayudar al crecimiento y la continuidad de Propósito Ser Uno</strong>.
-        </p>
-        </div>
         <div class="actions">
             <Button variant="primary" text="Hazte miembro" href="/membresia-form" />
             <Button variant="secondary" text="Contactar por WhatsApp" href="https://wa.me/5493512891029" aria-label="Contactar por WhatsApp" target="_blank" rel="noopener noreferrer"/>
         </div>
+
+        <div class="content">
+            <p class="first-paragraph">
+                Si sientes que la propuesta de <strong>Propósito Ser Uno</strong> puede aportar valor a la vida de alguien más, puedes compartirla con las personas de tu entorno familiar y social.
+            </p>
+        </div>
+
+        <div class="share-wrapper">
+            <button type="button" id="openShareModalBtn" class="btn-share-outline" aria-haspopup="dialog" aria-controls="shareModal">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="18" cy="5" r="3"></circle>
+                    <circle cx="6" cy="12" r="3"></circle>
+                    <circle cx="18" cy="19" r="3"></circle>
+                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                </svg>
+                <span>Compartir enlace</span>
+            </button>
+        </div>
     </div>
 </section>
+
+<dialog id="shareModal" class="share-modal" aria-labelledby="shareModalTitle">
+    <div class="share-modal-card">
+        <div class="share-modal-header">
+            <h3 id="shareModalTitle">Compartir</h3>
+            <button type="button" id="closeShareModalBtn" class="share-close-btn" aria-label="Cerrar ventana">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+
+        <p class="share-modal-desc">
+            Comparte <strong>Propósito Ser Uno</strong> en tus redes o copia el enlace directo:
+        </p>
+
+        <div class="share-apps-grid">
+            <a id="shareWhatsapp" href="#" target="_blank" rel="noopener noreferrer" class="share-app-item">
+                <div class="share-icon-circle whatsapp">
+                    <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
+                </div>
+                <span>WhatsApp</span>
+            </a>
+
+            <a id="shareTelegram" href="#" target="_blank" rel="noopener noreferrer" class="share-app-item">
+                <div class="share-icon-circle telegram">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+                </div>
+                <span>Telegram</span>
+            </a>
+
+            <a id="shareFacebook" href="#" target="_blank" rel="noopener noreferrer" class="share-app-item">
+                <div class="share-icon-circle facebook">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/></svg>
+                </div>
+                <span>Facebook</span>
+            </a>
+
+            <a id="shareX" href="#" target="_blank" rel="noopener noreferrer" class="share-app-item">
+                <div class="share-icon-circle x-twitter">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                </div>
+                <span>X</span>
+            </a>
+
+            <a id="shareLinkedin" href="#" target="_blank" rel="noopener noreferrer" class="share-app-item">
+                <div class="share-icon-circle linkedin">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+                </div>
+                <span>LinkedIn</span>
+            </a>
+
+            <a id="shareEmail" href="#" class="share-app-item">
+                <div class="share-icon-circle email">
+                    <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                </div>
+                <span>Correo</span>
+            </a>
+
+            <button type="button" id="nativeShareBtn" class="share-app-item share-native-trigger" hidden>
+                <div class="share-icon-circle native">
+                    <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+                </div>
+                <span>Más apps</span>
+            </button>
+        </div>
+
+        <div class="share-copy-box">
+            <input type="text" id="shareUrlInput" readonly aria-label="Enlace para compartir" />
+            <button type="button" id="copyShareUrlBtn" class="share-copy-btn">
+                Copiar
+            </button>
+        </div>
+
+        <p id="shareFeedbackMsg" class="share-feedback" aria-live="polite"></p>
+    </div>
+</dialog>
 
 <style>
     .details {
@@ -75,19 +164,8 @@ import LogoPSU from '../../../assets/Logo_PSU.webp';
 
     .content .first-paragraph {
         text-indent: 0;
-    }
-
-    .final-invitation {
-        margin-top: 60px;
-        font-size: 26px;
-        text-indent: 0;
-        text-align: left;
-        color: var(--text);
-    }
-
-    .final-invitation em {
         font-family: var(--lora-font);
-        font-style: italic;
+        text-align: center;
     }
 
     .logo {
@@ -101,8 +179,235 @@ import LogoPSU from '../../../assets/Logo_PSU.webp';
         display: flex;
         justify-content: center;
         width: 100%;
-        margin-top: 40px;
+        margin: 50px 0;
         gap: 40px;
+    }
+
+    .share-wrapper {
+        display: flex;
+        justify-content: center;
+        margin-top: 32px;
+    }
+
+    .btn-share-outline {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 36px;
+        border-radius: 9999px;
+        font-family: var(--open-sans-font);
+        font-size: 22px;
+        font-weight: 500;
+        background-color: var(--white);
+        color: var(--brand-700);
+        border: 2px solid var(--brand-700);
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .share-modal {
+        border: none;
+        border-radius: 22px;
+        padding: 0;
+        max-width: 480px;
+        width: calc(100% - 32px);
+        background-color: var(--white);
+        color: var(--text);
+        box-shadow: 0 24px 50px rgba(0, 0, 0, 0.25);
+        margin: auto;
+        animation: modalPop 0.2s ease-out;
+    }
+
+    @keyframes modalPop {
+        from {
+            opacity: 0;
+            transform: scale(0.95) translateY(8px);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+    }
+
+    .share-modal::backdrop {
+        background: rgba(15, 10, 35, 0.55);
+        backdrop-filter: blur(3px);
+    }
+
+    .share-modal-card {
+        padding: 24px;
+    }
+
+    .share-modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+    }
+
+    .share-modal-header h3 {
+        font-family: var(--lora-font);
+        font-size: 22px;
+        font-weight: 600;
+        color: var(--text);
+        margin: 0;
+    }
+
+    .share-close-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        background: transparent;
+        border: none;
+        color: var(--text);
+        cursor: pointer;
+        border-radius: 50%;
+        transition: background-color 0.2s ease;
+    }
+
+    .share-close-btn:hover {
+        background-color: var(--muted, #f1f0f5);
+    }
+
+    .share-modal-desc {
+        font-family: var(--open-sans-font);
+        font-size: 14.5px;
+        color: #555;
+        margin: 0 0 20px 0;
+        text-align: left;
+    }
+
+    .share-apps-grid {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 16px 14px;
+        margin-bottom: 22px;
+    }
+
+    .share-app-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 7px;
+        width: 72px;
+        text-decoration: none;
+        color: var(--text);
+        font-family: var(--open-sans-font);
+        font-size: 12.5px;
+        font-weight: 500;
+        background: transparent;
+        border: none;
+        padding: 0;
+        cursor: pointer;
+        transition: transform 0.2s ease;
+    }
+
+    .share-app-item:hover {
+        transform: translateY(-3px);
+    }
+
+    .share-icon-circle {
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ffffff;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .share-icon-circle.whatsapp { 
+        background-color: #25D366; 
+    }
+
+    .share-icon-circle.telegram { 
+        background-color: #26A5E4; 
+    }
+
+    .share-icon-circle.facebook { 
+        background-color: #1877F2; 
+    }
+
+    .share-icon-circle.x-twitter { 
+        background-color: #0f1419; 
+    
+    }
+
+    .share-icon-circle.linkedin { 
+        background-color: #0A66C2; 
+    }
+    .share-icon-circle.email { 
+        background-color: var(--brand-700); 
+    }
+    .share-icon-circle.native {
+        background-color: var(--muted, #eceaf3);
+        color: var(--brand-700);
+    }
+
+    .share-copy-box {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background-color: var(--muted, #f4f3f8);
+        padding: 6px 6px 6px 14px;
+        border-radius: 9999px;
+        border: 1px solid rgba(0, 0, 0, 0.12);
+    }
+
+    .share-copy-box input {
+        flex: 1;
+        border: none;
+        background: transparent;
+        font-family: var(--open-sans-font);
+        font-size: 14px;
+        color: var(--text);
+        outline: none;
+        min-width: 0;
+    }
+
+    .share-copy-btn {
+        background-color: var(--button-primary, var(--brand-700));
+        color: var(--white);
+        border: none;
+        border-radius: 9999px;
+        padding: 9px 20px;
+        font-family: var(--open-sans-font);
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+        white-space: nowrap;
+    }
+
+    .share-copy-btn:hover {
+        background-color: var(--brand-800);
+    }
+
+    .share-copy-btn.copied {
+        background-color: #16a34a;
+    }
+
+    .share-feedback {
+        font-family: var(--open-sans-font);
+        font-size: 12.5px;
+        color: #16a34a;
+        margin: 8px 0 0 0;
+        min-height: 18px;
+        text-align: center;
+    }
+
+    
+    @media (hover: hover) {
+        .btn-share-outline:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+            background-color: var(--muted);
+        }
     }
 
     @media (max-width: 768px) {
@@ -115,17 +420,8 @@ import LogoPSU from '../../../assets/Logo_PSU.webp';
             line-height: 1.6;
         }
 
-        .final-invitation {
-            font-size: 19px;
-            margin-top: 30px;
-        }
-
         .details { 
             padding: 40px 16px; 
-        }
-
-        .content {
-            gap: 10px;
         }
 
         .actions {
@@ -134,5 +430,110 @@ import LogoPSU from '../../../assets/Logo_PSU.webp';
             justify-content: center;
             gap: 14px;
         }
+
+        .btn-share-outline {
+            width: 100%;
+            font-size: 20px;
+        }
     }
 </style>
+
+<script>
+    const openBtn = document.getElementById('openShareModalBtn');
+    const closeBtn = document.getElementById('closeShareModalBtn');
+    const modal = document.getElementById('shareModal') as HTMLDialogElement | null;
+    const urlInput = document.getElementById('shareUrlInput') as HTMLInputElement | null;
+    const copyBtn = document.getElementById('copyShareUrlBtn');
+    const nativeShareBtn = document.getElementById('nativeShareBtn');
+    const feedbackMsg = document.getElementById('shareFeedbackMsg');
+
+    const shareWhatsapp = document.getElementById('shareWhatsapp') as HTMLAnchorElement | null;
+    const shareTelegram = document.getElementById('shareTelegram') as HTMLAnchorElement | null;
+    const shareFacebook = document.getElementById('shareFacebook') as HTMLAnchorElement | null;
+    const shareX = document.getElementById('shareX') as HTMLAnchorElement | null;
+    const shareLinkedin = document.getElementById('shareLinkedin') as HTMLAnchorElement | null;
+    const shareEmail = document.getElementById('shareEmail') as HTMLAnchorElement | null;
+
+    if (openBtn && closeBtn && modal && urlInput) {
+        const currentUrl = window.location.origin; 
+        const shareTitle = 'Propósito Ser Uno';
+        const shareRawText = 'Te comparto Propósito Ser Uno, un espacio donde participas activamente de tu destino:';
+        const shareText = encodeURIComponent(shareRawText);
+        const encodedUrl = encodeURIComponent(currentUrl);
+
+        urlInput.value = currentUrl;
+
+        if (shareWhatsapp) shareWhatsapp.href = `https://wa.me/?text=${shareText}%20${encodedUrl}`;
+        if (shareTelegram) shareTelegram.href = `https://t.me/share/url?url=${encodedUrl}&text=${shareText}`;
+        if (shareFacebook) shareFacebook.href = `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`;
+        if (shareX) shareX.href = `https://twitter.com/intent/tweet?text=${shareText}&url=${encodedUrl}`;
+        if (shareLinkedin) shareLinkedin.href = `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`;
+        if (shareEmail) shareEmail.href = `mailto:?subject=${encodeURIComponent(shareTitle)}&body=${shareText}%20${encodedUrl}`;
+
+        const shareData = {
+            title: shareTitle,
+            text: shareRawText,
+            url: currentUrl,
+        };
+
+        const supportsNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+        const isMobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+        if (supportsNativeShare && nativeShareBtn) {
+            nativeShareBtn.hidden = false;
+            nativeShareBtn.addEventListener('click', async () => {
+                try {
+                    await navigator.share(shareData);
+                } catch {
+                }
+            });
+        }
+
+        openBtn.addEventListener('click', async () => {
+            if (supportsNativeShare && isMobileDevice) {
+                try {
+                    await navigator.share(shareData);
+                    return;
+                } catch (err) {
+                    if ((err as Error)?.name === 'AbortError') return;
+                }
+            }
+            modal.showModal();
+        });
+
+        closeBtn.addEventListener('click', () => {
+            modal.close();
+        });
+
+        modal.addEventListener('click', (e) => {
+            const rect = modal.getBoundingClientRect();
+            const clickedOutside =
+                e.clientX < rect.left ||
+                e.clientX > rect.right ||
+                e.clientY < rect.top ||
+                e.clientY > rect.bottom;
+            if (clickedOutside) {
+                modal.close();
+            }
+        });
+    }
+
+    if (copyBtn && urlInput) {
+        copyBtn.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(urlInput.value);
+                copyBtn.textContent = '¡Copiado!';
+                copyBtn.classList.add('copied');
+                if (feedbackMsg) feedbackMsg.textContent = 'Enlace copiado al portapapeles.';
+                setTimeout(() => {
+                    copyBtn.textContent = 'Copiar';
+                    copyBtn.classList.remove('copied');
+                    if (feedbackMsg) feedbackMsg.textContent = '';
+                }, 2200);
+            } catch {
+                urlInput.select();
+                document.execCommand('copy');
+            }
+        });
+    }
+</script>

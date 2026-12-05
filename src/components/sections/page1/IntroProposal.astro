@@ -41,6 +41,7 @@ import LogoPSU from '../../../assets/Logo_PSU.webp';
         <article>
             <h3>Qué ofrecemos</h3>
             <p>Ofrecemos un <strong>programa para la evolución mental y el desarrollo espiritual</strong> y una <strong>comunidad activa de aprendizaje y acompañamiento diario</strong>, creados para complementar procesos de recuperación de la salud, favorecer estados sostenidos de bienestar y mejorar la calidad de vida.</p>
+            <p><strong>Acceder al programa y formar parte de la comunidad no implica costos de ingreso ni cuotas mensuales</strong>. La comunidad se sostiene gracias a los aportes voluntarios de sus miembros, de acuerdo con las posibilidades y la consciencia de cada participante. Propósito Ser Uno es una iniciativa independiente y sin fines de lucro.</p>
             <h4>Tu salud y bienestar pueden mejorar cuando comenzás a participar activamente en ellos.</h4>
         </article>
         <article>
@@ -52,7 +53,6 @@ import LogoPSU from '../../../assets/Logo_PSU.webp';
         <div class="actions">
             <Button variant="primary" text="Hazte miembro" href="/membresia" />
         </div>
-        <p class="info">Hacerte miembro <strong>no implica costos de ingreso ni cuotas mensuales</strong>. La comunidad se sostiene gracias a los aportes voluntarios de sus miembros.</p>
     </div>
 </section>
 
@@ -221,27 +221,13 @@ import LogoPSU from '../../../assets/Logo_PSU.webp';
         color: var(--text);
     }
 
-    article p, .info {
+    article p {
         font-family: var(--open-sans-font);
         font-size: 21px;
         font-weight: 400;
         line-height: 1.6;
         text-indent: 20px; 
         color: var(--text);
-    }
-
-    .info {
-        text-align: center;
-        margin: auto;
-        margin-top: 20px;
-        color: var(--brand-900);
-        max-width: 600px;
-        text-indent: 0;
-    }
-
-    .info strong {
-        font-weight: 600;
-        color: var(--brand-900);
     }
 
     .actions {
