@@ -39,7 +39,7 @@ function countFiles(item: DriveItem): number {
 
             <div class="module-select-wrap">
                 <select id="psu-module-select" aria-label="Filtrar por módulo">
-                    <option value="all">Todos los módulos ({modules.length})</option>
+                    <option value="all">Todas las carpetas ({modules.length})</option>
                     {modules.map((mod, idx) => (
                         <option value={`mod-${idx}`}>{mod.name} ({countFiles(mod)})</option>
                     ))}
