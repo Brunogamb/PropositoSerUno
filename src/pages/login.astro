@@ -45,14 +45,29 @@ if (accessToken) {
 
                         <div class="form-group">
                             <label for="claveUnica" class="form-label">Clave única</label>
-                            <input
-                                type="password"
-                                id="claveUnica"
-                                name="claveUnica"
-                                class="form-input"
-                                autocomplete="current-password"
-                                required
-                            />
+                            <div class="password-wrapper">
+                                <input
+                                    type="password"
+                                    id="claveUnica"
+                                    name="claveUnica"
+                                    class="form-input"
+                                    autocomplete="current-password"
+                                    required
+                                />
+                                <button
+                                    type="button"
+                                    id="togglePassword"
+                                    class="toggle-password"
+                                    aria-label="Mostrar clave"
+                                    aria-pressed="false"
+                                >
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                                        <circle cx="12" cy="12" r="3"/>
+                                        <line class="eye-slash" x1="3" y1="3" x2="21" y2="21"/>
+                                    </svg>
+                                </button>
+                            </div>
                         </div>
 
                         <p id="loginError" class="login-error" hidden></p>
@@ -125,6 +140,8 @@ if (accessToken) {
     }
 
     .form-input {
+        width: 100%;
+        box-sizing: border-box;
         padding: 0.75rem;
         border: 2px solid var(--muted);
         border-radius: 8px;
@@ -138,6 +155,46 @@ if (accessToken) {
         outline: none;
         border-color: var(--brand-orange);
         box-shadow: 0 0 0 3px rgba(255, 152, 84, 0.1);
+    }
+
+    .password-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .password-wrapper .form-input {
+        padding-right: 2.75rem;
+    }
+
+    .toggle-password {
+        position: absolute;
+        right: 0.65rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: transparent;
+        border: none;
+        padding: 0.35rem;
+        color: var(--text-light);
+        cursor: pointer;
+        border-radius: 6px;
+        transition: color 0.2s ease;
+    }
+
+    .toggle-password.is-visible .eye-slash {
+        opacity: 0;
+    }
+
+    input[type="password"]::-ms-reveal,
+    input[type="password"]::-ms-clear {
+        display: none;
+    }
+
+    @media (hover: hover) {
+        .toggle-password:hover {
+            color: var(--text);
+        }
     }
 
     .form-actions {
@@ -208,6 +265,17 @@ if (accessToken) {
     const form = document.getElementById('loginForm');
     const errorEl = document.getElementById('loginError');
     const btnSubmit = document.getElementById('btnSubmit');
+
+    const passwordInput = document.getElementById('claveUnica');
+    const togglePasswordBtn = document.getElementById('togglePassword');
+
+    togglePasswordBtn?.addEventListener('click', () => {
+        const show = passwordInput.type === 'password';
+        passwordInput.type = show ? 'text' : 'password';
+        togglePasswordBtn.classList.toggle('is-visible', show);
+        togglePasswordBtn.setAttribute('aria-label', show ? 'Ocultar clave' : 'Mostrar clave');
+        togglePasswordBtn.setAttribute('aria-pressed', String(show));
+    });
 
     form?.addEventListener('submit', async (e) => {
         e.preventDefault();
