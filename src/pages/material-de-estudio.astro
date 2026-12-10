@@ -90,6 +90,23 @@ Astro.response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate
 				<button type="button" id="membership-cancel-button" class="membership-cancel-button">
 					Darme de baja
 				</button>
+				<div
+					id="membership-cancel-confirm"
+					class="membership-cancel-confirm"
+					role="group"
+					aria-label="Confirmación de baja"
+					hidden
+				>
+					<p>¿Confirmás la baja?</p>
+					<div class="membership-cancel-actions">
+						<button type="button" id="membership-cancel-abort" class="membership-cancel-abort">
+							No, volver
+						</button>
+						<button type="button" id="membership-cancel-confirm-button" class="membership-cancel-button">
+							Confirmar
+						</button>
+					</div>
+				</div>
 				<p id="membership-cancel-status" class="membership-cancel-status" role="status" hidden></p>
 			</div>
 		</section>
@@ -188,10 +205,51 @@ Astro.response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate
 		cursor: wait;
 	}
 
+	.membership-cancel-confirm {
+		max-width: 540px;
+		margin: 1rem auto 0;
+		padding: 1rem;
+		border: 1px solid rgba(var(--brand-900-rgb), 0.12);
+		border-radius: 10px;
+		background: var(--bg-section);
+	}
+
+	.membership-cancel-inner .membership-cancel-confirm p {
+		margin-bottom: 0.75rem;
+		color: var(--brand-900);
+		font-weight: 600;
+	}
+
+	.membership-cancel-actions {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.75rem;
+	}
+
+	.membership-cancel-abort {
+		padding: 0.7rem 1.25rem;
+		border: 2px solid var(--brand-900);
+		border-radius: 9999px;
+		background: var(--white);
+		color: var(--brand-900);
+		font: 600 1rem var(--open-sans-font);
+		cursor: pointer;
+	}
+
+	.membership-cancel-abort:disabled {
+		opacity: 0.7;
+		cursor: wait;
+	}
+
 	.membership-cancel-button:not(:disabled):hover {
 		border-color: var(--brand-orange-hover);
 		background: var(--brand-orange-hover);
 		transform: translateY(-2px);
+	}
+
+	.membership-cancel-abort:not(:disabled):hover {
+		background: var(--bg-section);
 	}
 
 	.membership-cancel-inner .membership-cancel-status {
@@ -211,17 +269,29 @@ Astro.response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate
 
 <script is:inline>
 	const cancelButton = document.getElementById('membership-cancel-button');
+	const cancelConfirmation = document.getElementById('membership-cancel-confirm');
+	const confirmCancelButton = document.getElementById('membership-cancel-abort');
+	const confirmButton = document.getElementById('membership-cancel-confirm-button');
 	const cancelStatus = document.getElementById('membership-cancel-status');
 
-	cancelButton?.addEventListener('click', async () => {
-		const confirmed = window.confirm(
-			'¿Confirmás la baja? Se eliminará tu cuenta y perderás el acceso al portal. Esta acción no se puede deshacer.'
-		);
-		if (!confirmed) return;
+	cancelButton?.addEventListener('click', () => {
+		cancelButton.hidden = true;
+		cancelConfirmation.hidden = false;
+		confirmCancelButton.focus();
+	});
 
-		cancelButton.disabled = true;
-		cancelButton.textContent = 'Procesando baja...';
-		cancelStatus.hidden = true;
+	confirmCancelButton?.addEventListener('click', () => {
+		cancelConfirmation.hidden = true;
+		cancelButton.hidden = false;
+		cancelButton.focus();
+	});
+
+	confirmButton?.addEventListener('click', async () => {
+		confirmButton.disabled = true;
+		confirmCancelButton.disabled = true;
+		confirmButton.textContent = 'Procesando baja...';
+		cancelStatus.textContent = 'Procesando la baja...';
+		cancelStatus.hidden = false;
 
 		try {
 			const response = await fetch('/api/membership-cancel', {
@@ -236,13 +306,17 @@ Astro.response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate
 
 			cancelStatus.textContent = result.message;
 			cancelStatus.hidden = false;
+			cancelConfirmation.hidden = true;
 			cancelButton.textContent = 'Baja completada';
+			cancelButton.hidden = false;
+			cancelButton.disabled = true;
 			window.setTimeout(() => window.location.assign('/login'), 4000);
 		} catch (error) {
 			cancelStatus.textContent = error.message || 'No se pudo completar la baja. Intentá nuevamente.';
 			cancelStatus.hidden = false;
-			cancelButton.disabled = false;
-			cancelButton.textContent = 'Darme de baja';
+			confirmButton.disabled = false;
+			confirmCancelButton.disabled = false;
+			confirmButton.textContent = 'Confirmar';
 		}
 	});
 </script>
