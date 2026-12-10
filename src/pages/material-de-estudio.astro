@@ -82,6 +82,18 @@ Astro.response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate
 	<Hero />
 	<IntroLogo />
 	<ProgramMaterial />
+	{!isAdmin && (
+		<section class="membership-cancel" aria-labelledby="membership-cancel-title">
+			<div class="membership-cancel-inner">
+				<h2 id="membership-cancel-title">Baja de membresía</h2>
+				<p>Al confirmar, se eliminará tu cuenta y perderás el acceso al material. Esta acción no se puede deshacer.</p>
+				<button type="button" id="membership-cancel-button" class="membership-cancel-button">
+					Darme de baja
+				</button>
+				<p id="membership-cancel-status" class="membership-cancel-status" role="status" hidden></p>
+			</div>
+		</section>
+	)}
 	<TheChallenge />
 	<PreFooter bgColor="var(--brand-orange-light)" title="Comunidad en formación, hacia una organización civil sin fines de lucro." />
 </Layout>
@@ -125,9 +137,112 @@ Astro.response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate
 		transition: background-color 0.2s ease;
 	}
 
+	.membership-cancel {
+		padding: 20px 20px 40px 20px;
+		background: var(--bg-section);
+	}
+
+	.membership-cancel-inner {
+		max-width: 860px;
+		margin: 0 auto;
+		padding: clamp(1.5rem, 4vw, 2.5rem);
+		border: 1px solid rgba(var(--brand-900-rgb), 0.12);
+		border-radius: 16px;
+		background: var(--white);
+		box-shadow: 0 8px 24px rgba(var(--brand-900-rgb), 0.05);
+		text-align: center;
+	}
+
+	.membership-cancel-inner h2 {
+		margin: 0 0 0.75rem;
+		color: var(--brand-900);
+		font-family: var(--lora-font);
+		font-size: clamp(1.6rem, 4vw, 2rem);
+	}
+
+	.membership-cancel-inner p {
+		max-width: 620px;
+		margin: 0 auto 1.25rem;
+		color: var(--text-light);
+		font-family: var(--open-sans-font);
+		font-size: 1rem;
+		line-height: 1.65;
+	}
+
+	.membership-cancel-button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		padding: 0.7rem 1.5rem;
+		border: 2px solid var(--brand-orange-dark);
+		border-radius: 9999px;
+		background: var(--brand-orange-dark);
+		color: var(--white);
+		font: 600 1rem var(--open-sans-font);
+		cursor: pointer;
+		transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+	}
+
+	.membership-cancel-button:disabled {
+		opacity: 0.7;
+		cursor: wait;
+	}
+
+	.membership-cancel-button:not(:disabled):hover {
+		border-color: var(--brand-orange-hover);
+		background: var(--brand-orange-hover);
+		transform: translateY(-2px);
+	}
+
+	.membership-cancel-inner .membership-cancel-status {
+		margin: 1rem auto 0;
+		padding: 0.75rem 1rem;
+		border-radius: 8px;
+		background: var(--bg-section-orange);
+		color: var(--brand-900);
+	}
+
 	@media (hover: hover) {
 		.btn-back-admin:hover {
 			background-color: var(--brand-orange-hover);
 		}
 	}
 </style>
+
+<script is:inline>
+	const cancelButton = document.getElementById('membership-cancel-button');
+	const cancelStatus = document.getElementById('membership-cancel-status');
+
+	cancelButton?.addEventListener('click', async () => {
+		const confirmed = window.confirm(
+			'¿Confirmás la baja? Se eliminará tu cuenta y perderás el acceso al portal. Esta acción no se puede deshacer.'
+		);
+		if (!confirmed) return;
+
+		cancelButton.disabled = true;
+		cancelButton.textContent = 'Procesando baja...';
+		cancelStatus.hidden = true;
+
+		try {
+			const response = await fetch('/api/membership-cancel', {
+				method: 'POST',
+				credentials: 'same-origin',
+			});
+			const result = await response.json();
+
+			if (!response.ok || !result.deleted) {
+				throw new Error(result.error || 'No se pudo completar la baja.');
+			}
+
+			cancelStatus.textContent = result.message;
+			cancelStatus.hidden = false;
+			cancelButton.textContent = 'Baja completada';
+			window.setTimeout(() => window.location.assign('/login'), 4000);
+		} catch (error) {
+			cancelStatus.textContent = error.message || 'No se pudo completar la baja. Intentá nuevamente.';
+			cancelStatus.hidden = false;
+			cancelButton.disabled = false;
+			cancelButton.textContent = 'Darme de baja';
+		}
+	});
+</script>
